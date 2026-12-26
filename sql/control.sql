@@ -33,7 +33,8 @@ CREATE TABLE ctl.run_log (
     error          varchar(4000)  NULL
 );
 GO
-IF COL_LENGTH('ctl.run_log', 'rows_deleted') IS NULL ALTER TABLE ctl.run_log ADD rows_deleted bigint NULL;
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'ctl' AND TABLE_NAME = 'run_log' AND COLUMN_NAME = 'rows_deleted')
+    ALTER TABLE ctl.run_log ADD rows_deleted bigint NULL;
 GO
 -- What the pipeline has to load now. The watermark is the highest one of all successful loads.
 CREATE OR ALTER VIEW ctl.sources_to_load AS
