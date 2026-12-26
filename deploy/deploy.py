@@ -203,7 +203,8 @@ def deploy(ref="main"):
         "WORKSPACE_ID": f.ws, "SQL_ENDPOINT": server, "CONTROL_ID": control, "ERP_ID": erp, "BRONZE_ID": bronze,
         "DROPZONE_ID": drop, "FETCH_ID": fetch, "APPLY_ID": apply})))
     steps = render(raw("notebooks/walkthrough.py", ref), {"REF": ref}).split("# %%\n")[1:]
-    f.ensure("Notebook", "nb_walkthrough", definition("notebook-content.ipynb", notebook(steps, [], lakehouse=home), "ipynb"))
+    if not f.lookup(f"/v1/workspaces/{f.ws}/items?type=Notebook", "nb_walkthrough"):  # an existing one holds your results
+        f.ensure("Notebook", "nb_walkthrough", definition("notebook-content.ipynb", notebook(steps, [], lakehouse=home), "ipynb"))
     return attach(ref)
 
 

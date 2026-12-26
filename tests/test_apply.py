@@ -1,5 +1,5 @@
 import pytest
-from apply import LoadError, apply_source
+from apply import LoadError, apply_source, merge_counts
 from staging import read_csv_files
 
 FULL = {"load_type": "full", "key_columns": "id", "watermark_column": None, "on_new_column": "add"}
@@ -28,6 +28,13 @@ def test_running_the_same_rows_again_changes_nothing(load):
     rows = [(1, "a", 1), (2, "b", 1)]
     load(rows, "id int, v string, at int")
     assert counts(load(rows, "id int, v string, at int")) == (0, 0, 0)
+
+
+def test_counts_of_an_older_version_are_not_taken_for_this_load():
+    last = {"version": 7, "operationMetrics": {"numTargetRowsInserted": "3", "numTargetRowsUpdated": "1"}}
+    assert merge_counts(7, last) == {"rows_inserted": 0, "rows_updated": 0}
+    assert merge_counts(7, {"version": 7, "operationMetrics": {"numFiles": "1"}}) == {"rows_inserted": 0, "rows_updated": 0}
+    assert merge_counts(6, last) == {"rows_inserted": 3, "rows_updated": 1}
 
 
 def test_the_latest_row_of_a_key_wins(load):

@@ -42,6 +42,14 @@ def prepare(df, keys, order_by, run_id):
             .withColumn("_run_id", F.lit(run_id)).withColumn("_loaded_at", F.current_timestamp()))
 
 
+def merge_counts(before, last):
+    """Fabric writes no new version when a merge changes nothing, so the last version can belong to an older load."""
+    if last["version"] == before:
+        return {"rows_inserted": 0, "rows_updated": 0}
+    done = last["operationMetrics"]
+    return {"rows_inserted": int(done["numTargetRowsInserted"]), "rows_updated": int(done["numTargetRowsUpdated"])}
+
+
 def apply_source(spark, df, path, source, run_id):
     """Writes one source to its Delta table and returns the numbers for the log."""
     keys, full = split(source["key_columns"]), source["load_type"] == "full"
@@ -73,7 +81,6 @@ def apply_source(spark, df, path, source, run_id):
              .whenMatchedUpdateAll("t._row_hash <> s._row_hash").whenNotMatchedInsertAll())
     if full:  # a full load has every row, so whatever it lacks was deleted at the source
         merge = merge.whenNotMatchedBySourceDelete()
+    before = table.history(1).collect()[0]["version"]
     merge.execute()
-    done = table.history(1).collect()[0]["operationMetrics"]
-    return {**result, "rows_inserted": int(done["numTargetRowsInserted"]), "rows_updated": int(done["numTargetRowsUpdated"]),
-            "new_columns": ", ".join(new) or None}
+    return {**result, **merge_counts(before, table.history(1).collect()[0]), "new_columns": ", ".join(new) or None}
