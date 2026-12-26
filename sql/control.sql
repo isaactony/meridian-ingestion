@@ -26,11 +26,14 @@ CREATE TABLE ctl.run_log (
     duplicates     bigint         NULL,
     rows_inserted  bigint         NULL,
     rows_updated   bigint         NULL,
+    rows_deleted   bigint         NULL,
     new_columns    varchar(1000)  NULL,
     watermark_to   datetime2(6)   NULL,
     logged_at      datetime2(6)   NOT NULL,
     error          varchar(4000)  NULL
 );
+GO
+IF COL_LENGTH('ctl.run_log', 'rows_deleted') IS NULL ALTER TABLE ctl.run_log ADD rows_deleted bigint NULL;
 GO
 -- What the pipeline has to load now. The watermark is the highest one of all successful loads.
 CREATE OR ALTER VIEW ctl.sources_to_load AS

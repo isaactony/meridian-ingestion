@@ -217,7 +217,7 @@ def ingest(r):
     print(f"pl_ingest {result['status']} after {result['seconds']} s")
     if result["reason"]:
         print(result["reason"])
-    columns = {"source_name": 26, "status": 11, "rows_read": 11, "duplicates": 12, "rows_inserted": 15, "rows_updated": 14, "watermark_to": 20}
+    columns = {"source_name": 26, "status": 11, "rows_read": 11, "duplicates": 12, "rows_inserted": 15, "rows_updated": 14, "rows_deleted": 14, "watermark_to": 20}
     print("\n" + "".join(f"{name:<{width}}" for name, width in columns.items()))
     for x in r["control"].query("SELECT * FROM ctl.run_log ORDER BY source_name"):
         if x["run_id"] in before:

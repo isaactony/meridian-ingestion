@@ -31,10 +31,10 @@ def test_running_the_same_rows_again_changes_nothing(load):
 
 
 def test_counts_of_an_older_version_are_not_taken_for_this_load():
-    last = {"version": 7, "operationMetrics": {"numTargetRowsInserted": "3", "numTargetRowsUpdated": "1"}}
-    assert merge_counts(7, last) == {"rows_inserted": 0, "rows_updated": 0}
-    assert merge_counts(7, {"version": 7, "operationMetrics": {"numFiles": "1"}}) == {"rows_inserted": 0, "rows_updated": 0}
-    assert merge_counts(6, last) == {"rows_inserted": 3, "rows_updated": 1}
+    last = {"version": 7, "operationMetrics": {"numTargetRowsInserted": "3", "numTargetRowsUpdated": "1", "numTargetRowsDeleted": "2"}}
+    assert merge_counts(7, last) == {"rows_inserted": 0, "rows_updated": 0, "rows_deleted": 0}
+    assert merge_counts(7, {"version": 7, "operationMetrics": {"numFiles": "1"}}) == {"rows_inserted": 0, "rows_updated": 0, "rows_deleted": 0}
+    assert merge_counts(6, last) == {"rows_inserted": 3, "rows_updated": 1, "rows_deleted": 2}
 
 
 def test_the_latest_row_of_a_key_wins(load):
@@ -44,7 +44,7 @@ def test_the_latest_row_of_a_key_wins(load):
 
 def test_full_load_removes_deleted_rows(load):
     load([(1, "a"), (2, "b")], "id int, v string", FULL)
-    load([(2, "b"), (3, "c")], "id int, v string", FULL)
+    assert load([(2, "b"), (3, "c")], "id int, v string", FULL)["rows_deleted"] == 1
     assert load.rows("id") == [(2,), (3,)]
 
 

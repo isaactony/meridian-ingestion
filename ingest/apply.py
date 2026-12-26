@@ -45,9 +45,9 @@ def prepare(df, keys, order_by, run_id):
 def merge_counts(before, last):
     """Fabric writes no new version when a merge changes nothing, so the last version can belong to an older load."""
     if last["version"] == before:
-        return {"rows_inserted": 0, "rows_updated": 0}
+        return {"rows_inserted": 0, "rows_updated": 0, "rows_deleted": 0}
     done = last["operationMetrics"]
-    return {"rows_inserted": int(done["numTargetRowsInserted"]), "rows_updated": int(done["numTargetRowsUpdated"])}
+    return {f"rows_{what.lower()}": int(done[f"numTargetRows{what}"]) for what in ("Inserted", "Updated", "Deleted")}
 
 
 def apply_source(spark, df, path, source, run_id):
@@ -62,7 +62,7 @@ def apply_source(spark, df, path, source, run_id):
 
     if not DeltaTable.isDeltaTable(spark, path):
         rows.write.format("delta").save(path)
-        return {**result, "rows_inserted": unique, "rows_updated": 0, "new_columns": None}
+        return {**result, "rows_inserted": unique, "rows_updated": 0, "rows_deleted": 0, "new_columns": None}
 
     table = DeltaTable.forPath(spark, path)
     new, gone, changed = compare_columns(columns_of(df), columns_of(table.toDF()))

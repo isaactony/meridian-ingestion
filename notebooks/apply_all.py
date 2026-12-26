@@ -29,7 +29,7 @@ def load_one(source):
         if df is None:
             if source["load_type"] == "full":
                 raise LoadError("nothing arrived in staging")  # noqa: F821
-            result, high = {"rows_read": 0, "duplicates": 0, "rows_inserted": 0, "rows_updated": 0}, None
+            result, high = {"rows_read": 0, "duplicates": 0, "rows_inserted": 0, "rows_updated": 0, "rows_deleted": 0}, None
         else:
             result = apply_source(spark, df, f"{ROOT}/Tables/{source['target_table']}", source, run_id)  # noqa: F821
             column = source.get("watermark_column")
@@ -42,7 +42,7 @@ def load_one(source):
 
 
 def log(results):
-    columns = ["rows_read", "duplicates", "rows_inserted", "rows_updated", "new_columns", "watermark_to", "error"]
+    columns = ["rows_read", "duplicates", "rows_inserted", "rows_updated", "rows_deleted", "new_columns", "watermark_to", "error"]
     with connect() as c:
         for r in results:
             c.execute(f"INSERT INTO ctl.run_log (run_id, source_name, step, status, logged_at, {', '.join(columns)}) "
