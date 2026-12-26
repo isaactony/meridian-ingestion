@@ -53,7 +53,7 @@ def notebook(cells, parameters, pure_python=False, lakehouse=None):
         metadata["dependencies"] = {"lakehouse": lakehouse}
     head = "\n".join(f'{name} = ""' for name in parameters)
     return json.dumps({"nbformat": 4, "nbformat_minor": 5, "metadata": metadata,
-                       "cells": [cell(head, tags=["parameters"])] + [cell(c) for c in cells]})
+                       "cells": ([cell(head, tags=["parameters"])] if parameters else []) + [cell(c) for c in cells]})
 
 
 # ---------------------------------------------------------------- talking to GitHub, Fabric and the warehouses
@@ -167,6 +167,18 @@ def fill_erp(erp, drop_root, ref):
         print(f"  erp.{table}: {len(rows)} rows")
 
 
+def attach(ref="main"):
+    """Finds a deployed project again, for a new session."""
+    f = Fabric()
+    items = f"/v1/workspaces/{f.ws}/items"
+    ids = {name: f.lookup(f"{items}?type={kind}", name) for kind, name in (
+        ("Lakehouse", "lh_dropzone"), ("Lakehouse", "lh_bronze"), ("Warehouse", "wh_control"), ("DataPipeline", "pl_ingest"))}
+    server = f.client.get(f"/v1/workspaces/{f.ws}/warehouses/{ids['wh_control']}").json()["properties"]["connectionString"]
+    root, drop_root = (f"abfss://{f.ws}@onelake.dfs.fabric.microsoft.com/{ids[i]}" for i in ("lh_bronze", "lh_dropzone"))
+    return {"fabric": f, "control": Warehouse(server, "wh_control"), "erp": Warehouse(server, "wh_erp"),
+            "root": root, "drop_root": drop_root, "pipeline": ids["pl_ingest"], "ref": ref}
+
+
 def deploy(ref="main"):
     f = Fabric()
     bronze, drop = f.ensure("Lakehouse", "lh_bronze"), f.ensure("Lakehouse", "lh_dropzone")
@@ -187,10 +199,12 @@ def deploy(ref="main"):
     apply = f.ensure("Notebook", "nb_apply_all", definition("notebook-content.ipynb", notebook(
         [where, raw("ingest/apply.py", ref), raw("ingest/staging.py", ref), raw("notebooks/apply_all.py", ref),
          "for result in main():\n    print(result)"], ["run_id", "run_started", "sources"], lakehouse=home), "ipynb"))
-    pipeline = f.ensure("DataPipeline", "pl_ingest", definition("pipeline-content.json", render(raw("pipelines/pl_ingest.json", ref), {
+    f.ensure("DataPipeline", "pl_ingest", definition("pipeline-content.json", render(raw("pipelines/pl_ingest.json", ref), {
         "WORKSPACE_ID": f.ws, "SQL_ENDPOINT": server, "CONTROL_ID": control, "ERP_ID": erp, "BRONZE_ID": bronze,
         "DROPZONE_ID": drop, "FETCH_ID": fetch, "APPLY_ID": apply})))
-    return {"fabric": f, "control": ctl, "erp": erp_wh, "root": root, "drop_root": drop_root, "pipeline": pipeline, "ref": ref}
+    steps = render(raw("notebooks/walkthrough.py", ref), {"REF": ref}).split("# %%\n")[1:]
+    f.ensure("Notebook", "nb_walkthrough", definition("notebook-content.ipynb", notebook(steps, [], lakehouse=home), "ipynb"))
+    return attach(ref)
 
 
 # ---------------------------------------------------------------- running it and checking the result
@@ -198,27 +212,37 @@ def deploy(ref="main"):
 def ingest(r):
     """Runs the pipeline and shows what the log says about it."""
     before = {x["run_id"] for x in r["control"].query("SELECT DISTINCT run_id FROM ctl.run_log")}
-    print(r["fabric"].run(r["pipeline"]))
-    rows = r["control"].query("SELECT source_name, step, status, rows_read, duplicates, rows_inserted, rows_updated, new_columns, watermark_to, error, run_id "
-                              "FROM ctl.run_log ORDER BY source_name")
-    for x in rows:
-        if x.pop("run_id") not in before:
-            print("  " + "  ".join(f"{v if v is not None else '-'!s:<{w}}" for v, w in zip(x.values(), (25, 5, 9, 7, 5, 7, 5, 14, 26, 0))))
+    result = r["fabric"].run(r["pipeline"])
+    print(f"pl_ingest {result['status']} after {result['seconds']} s")
+    if result["reason"]:
+        print(result["reason"])
+    columns = {"source_name": 26, "status": 11, "rows_read": 11, "duplicates": 12, "rows_inserted": 15, "rows_updated": 14, "watermark_to": 20}
+    print("\n" + "".join(f"{name:<{width}}" for name, width in columns.items()))
+    for x in r["control"].query("SELECT * FROM ctl.run_log ORDER BY source_name"):
+        if x["run_id"] in before:
+            continue
+        print("".join(f"{'' if x[name] is None else str(x[name])[:19 if name == 'watermark_to' else 99]:<{width}}" for name, width in columns.items()))
+        if x["new_columns"]:
+            print(f"    new column: {x['new_columns']}")
+        if x["error"]:
+            print(f"    {x['step']} failed: {x['error'][:300]}")
+    print()
 
 
 def compare(r):
     """Compares every purchasing table with its bronze table, row by row. Empty lists mean they are equal."""
+    print(f"{'bronze table':<26}{'source':>8}{'bronze':>8}{'missing':>9}{'extra':>7}")
     for s in r["control"].query("SELECT source_object, target_table FROM ctl.sources WHERE source_type = 'warehouse' ORDER BY target_table"):
         try:
             source = r["erp"].query(f"SELECT * FROM {s['source_object']}")
         except Exception as e:  # noqa: BLE001
-            print(f"  {s['target_table']:<26}source can't be read: {str(e)[:80]}")
+            print(f"{s['target_table']:<26}can't read {s['source_object']}: {str(e).split('Server]')[-1][:60]}")
             continue
         names = sorted(source[0])
         bronze = spark.read.format("delta").load(f"{r['root']}/Tables/{s['target_table']}")  # noqa: F821
-        if not set(names) <= set(bronze.columns):
-            print(f"  {s['target_table']:<26}columns differ: {sorted(set(names) ^ {c for c in bronze.columns if c[0] != '_'})}")
+        if set(names) != {c for c in bronze.columns if c[0] != "_"}:
+            print(f"{s['target_table']:<26}columns differ: {sorted(set(names) ^ {c for c in bronze.columns if c[0] != '_'})}")
             continue
         left = {tuple(str(x[n]) for n in names) for x in source}
         right = {tuple(str(x[n]) for n in names) for x in bronze.select(*names).collect()}
-        print(f"  {s['target_table']:<26}{len(source):>7} at the source {bronze.count():>7} in bronze {len(left - right):>5} missing {len(right - left):>5} extra")
+        print(f"{s['target_table']:<26}{len(source):>8}{bronze.count():>8}{len(left - right):>9}{len(right - left):>7}")

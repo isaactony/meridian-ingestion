@@ -20,7 +20,7 @@ COUNTRIES = ["United Kingdom", "Germany", "Sweden", "Poland", "Netherlands"]
 
 
 def money(text):
-    """The product file writes some prices as text, such as £1,204.50. A purchasing system stores numbers."""
+    """Some prices in the product file have spaces around them. A purchasing system stores numbers."""
     return "".join(ch for ch in text if ch in "0123456789.") or None
 
 
