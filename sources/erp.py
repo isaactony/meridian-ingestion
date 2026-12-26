@@ -19,6 +19,11 @@ LAST = ["Supplies", "Trading", "Wholesale", "Imports"]
 COUNTRIES = ["United Kingdom", "Germany", "Sweden", "Poland", "Netherlands"]
 
 
+def money(text):
+    """The product file writes some prices as text, such as £1,204.50. A purchasing system stores numbers."""
+    return "".join(ch for ch in text if ch in "0123456789.") or None
+
+
 def generate(products_csv, stores_csv, movements=50_000, orders=3_000, seed=11):
     """Returns {table: list of tuples} in the column order of TABLES."""
     rnd = random.Random(seed)
@@ -29,7 +34,7 @@ def generate(products_csv, stores_csv, movements=50_000, orders=3_000, seed=11):
 
     def moment(days):
         return END - timedelta(seconds=rnd.randint(0, days * 86_400))
-    items = [(p["product_id"], p["product_name"], p["category"] or None, rnd.choice(suppliers)[0], p["unit_cost"], p["list_price"],
+    items = [(p["product_id"], p["product_name"], p["category"] or None, rnd.choice(suppliers)[0], money(p["unit_cost"]), money(p["list_price"]),
               moment(400)) for p in products]
     cost = {i[0]: i[4] for i in items}
     heads, lines = [], []

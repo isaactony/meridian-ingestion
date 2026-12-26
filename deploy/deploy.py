@@ -147,19 +147,21 @@ def drop_files(root, ref, folder):
 
 
 def fill_erp(erp, drop_root, ref):
-    """Creates the purchasing system. Tables that already exist are left alone."""
+    """Creates the purchasing system. Tables that already have rows are left alone."""
     exec(raw("sources/erp.py", ref), globals())
     erp.script("IF SCHEMA_ID('erp') IS NULL EXEC('CREATE SCHEMA erp');")
     data = generate(raw("sources/products.csv", ref), raw("sources/stores.csv", ref))  # noqa: F821
     for table, columns in TABLES.items():  # noqa: F821
-        if erp.query(f"SELECT 1 AS found WHERE OBJECT_ID('erp.{table}') IS NOT NULL"):
+        exists = erp.query(f"SELECT 1 AS found WHERE OBJECT_ID('erp.{table}') IS NOT NULL")
+        if exists and erp.query(f"SELECT TOP 1 1 AS found FROM erp.{table}"):
             continue
         names = [c.split()[0] for c in columns.replace("(10,2)", "").replace("(5,2)", "").split(", ")]
         rows = [tuple(None if v is None else str(v) for v in row) for row in data[table]]
         folder = f"{drop_root}/Files/erp_seed/{table}"
         spark.createDataFrame(rows, ", ".join(f"{n} string" for n in names)).coalesce(1).write.mode("overwrite").parquet(folder)  # noqa: F821
         url = folder.replace("abfss://", "https://onelake.dfs.fabric.microsoft.com/").replace("@onelake.dfs.fabric.microsoft.com", "")
-        erp.script(f"CREATE TABLE erp.{table} ({columns});")
+        if not exists:
+            erp.script(f"CREATE TABLE erp.{table} ({columns});")
         casts = ", ".join(f"CAST({c.split()[0]} AS {c.split(' ', 1)[1]}) AS {c.split()[0]}" for c in re.split(r", (?=[a-z_]+ )", columns))
         erp.query(f"INSERT INTO erp.{table} SELECT {casts} FROM OPENROWSET(BULK '{url}/*.parquet', FORMAT = 'PARQUET') AS r")
         print(f"  erp.{table}: {len(rows)} rows")

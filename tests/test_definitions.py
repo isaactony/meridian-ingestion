@@ -70,3 +70,4 @@ def test_generated_data_is_stable_and_fits_the_tables():
     assert first == generate(*args, movements=500, orders=50) and set(first) == set(TABLES)
     for table, keys in (("products", 1), ("purchase_orders", 1), ("purchase_order_lines", 2), ("stock_movements", 1)):
         assert len({r[:keys] for r in first[table]}) == len(first[table])
+    assert all(re.fullmatch(r"\d+(\.\d+)?", value) for row in first["products"] for value in row[4:6])
