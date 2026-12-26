@@ -1,0 +1,598 @@
+{
+  "properties": {
+    "description": "Loads every source listed in ctl.sources",
+    "concurrency": 1,
+    "activities": [
+      {
+        "name": "Get sources",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.00:30:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DataWarehouseSource",
+            "sqlReaderQuery": "SELECT * FROM ctl.sources_to_load ORDER BY source_name",
+            "queryTimeout": "00:05:00",
+            "partitionOption": "None"
+          },
+          "firstRowOnly": false,
+          "datasetSettings": {
+            "annotations": [],
+            "type": "DataWarehouseTable",
+            "schema": [],
+            "typeProperties": {},
+            "linkedService": {
+              "name": "wh_control",
+              "properties": {
+                "annotations": [],
+                "type": "DataWarehouse",
+                "typeProperties": {
+                  "endpoint": "{{SQL_ENDPOINT}}",
+                  "artifactId": "{{CONTROL_ID}}",
+                  "workspaceId": "{{WORKSPACE_ID}}"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy each source",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "Get sources",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('Get sources').output.value",
+            "type": "Expression"
+          },
+          "isSequential": false,
+          "batchCount": 10,
+          "activities": [
+            {
+              "name": "By type of source",
+              "type": "Switch",
+              "dependsOn": [],
+              "typeProperties": {
+                "on": {
+                  "value": "@item().source_type",
+                  "type": "Expression"
+                },
+                "cases": [
+                  {
+                    "value": "warehouse",
+                    "activities": [
+                      {
+                        "name": "Copy table",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 1,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "typeProperties": {
+                          "source": {
+                            "type": "DataWarehouseSource",
+                            "sqlReaderQuery": {
+                              "value": "@item().source_query",
+                              "type": "Expression"
+                            },
+                            "queryTimeout": "00:30:00",
+                            "partitionOption": "None",
+                            "datasetSettings": {
+                              "annotations": [],
+                              "type": "DataWarehouseTable",
+                              "schema": [],
+                              "typeProperties": {},
+                              "linkedService": {
+                                "name": "wh_erp",
+                                "properties": {
+                                  "annotations": [],
+                                  "type": "DataWarehouse",
+                                  "typeProperties": {
+                                    "endpoint": "{{SQL_ENDPOINT}}",
+                                    "artifactId": "{{ERP_ID}}",
+                                    "workspaceId": "{{WORKSPACE_ID}}"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "sink": {
+                            "type": "ParquetSink",
+                            "storeSettings": {
+                              "type": "LakehouseWriteSettings"
+                            },
+                            "formatSettings": {
+                              "type": "ParquetWriteSettings"
+                            },
+                            "datasetSettings": {
+                              "annotations": [],
+                              "type": "Parquet",
+                              "schema": [],
+                              "typeProperties": {
+                                "location": {
+                                  "type": "LakehouseLocation",
+                                  "fileName": "data.parquet",
+                                  "folderPath": {
+                                    "value": "@concat('staging/', pipeline().RunId, '/', item().source_name)",
+                                    "type": "Expression"
+                                  }
+                                },
+                                "compressionCodec": "snappy"
+                              },
+                              "linkedService": {
+                                "name": "lh_bronze",
+                                "properties": {
+                                  "annotations": [],
+                                  "type": "Lakehouse",
+                                  "typeProperties": {
+                                    "workspaceId": "{{WORKSPACE_ID}}",
+                                    "artifactId": "{{BRONZE_ID}}",
+                                    "rootFolder": "Files"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "enableStaging": false
+                        }
+                      },
+                      {
+                        "name": "Log failed table",
+                        "type": "Script",
+                        "dependsOn": [
+                          {
+                            "activity": "Copy table",
+                            "dependencyConditions": [
+                              "Failed"
+                            ]
+                          }
+                        ],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 2,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "linkedService": {
+                          "name": "wh_control",
+                          "properties": {
+                            "annotations": [],
+                            "type": "DataWarehouse",
+                            "typeProperties": {
+                              "endpoint": "{{SQL_ENDPOINT}}",
+                              "artifactId": "{{CONTROL_ID}}",
+                              "workspaceId": "{{WORKSPACE_ID}}"
+                            }
+                          }
+                        },
+                        "typeProperties": {
+                          "scripts": [
+                            {
+                              "type": "NonQuery",
+                              "text": {
+                                "value": "@concat('INSERT INTO ctl.run_log (run_id, source_name, step, status, logged_at, error) VALUES (''', pipeline().RunId, ''', ''', item().source_name, ''', ''copy'', ''Failed'', SYSUTCDATETIME(), ''', replace(substring(activity('Copy table').error.message, 0, min(length(activity('Copy table').error.message), 3000)), '''', ''''''), ''')')",
+                                "type": "Expression"
+                              }
+                            }
+                          ],
+                          "scriptBlockExecutionTimeout": "00:05:00"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "value": "files",
+                    "activities": [
+                      {
+                        "name": "Copy files",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 1,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "typeProperties": {
+                          "source": {
+                            "type": "BinarySource",
+                            "storeSettings": {
+                              "type": "LakehouseReadSettings",
+                              "recursive": true,
+                              "wildcardFolderPath": "landing/*",
+                              "wildcardFileName": {
+                                "value": "@item().source_object",
+                                "type": "Expression"
+                              },
+                              "modifiedDatetimeStart": {
+                                "value": "@item().modified_after",
+                                "type": "Expression"
+                              },
+                              "enablePartitionDiscovery": false
+                            },
+                            "formatSettings": {
+                              "type": "BinaryReadSettings"
+                            },
+                            "datasetSettings": {
+                              "annotations": [],
+                              "type": "Binary",
+                              "typeProperties": {
+                                "location": {
+                                  "type": "LakehouseLocation",
+                                  "folderPath": "landing"
+                                }
+                              },
+                              "linkedService": {
+                                "name": "lh_dropzone",
+                                "properties": {
+                                  "annotations": [],
+                                  "type": "Lakehouse",
+                                  "typeProperties": {
+                                    "workspaceId": "{{WORKSPACE_ID}}",
+                                    "artifactId": "{{DROPZONE_ID}}",
+                                    "rootFolder": "Files"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "sink": {
+                            "type": "BinarySink",
+                            "storeSettings": {
+                              "type": "LakehouseWriteSettings",
+                              "copyBehavior": "PreserveHierarchy"
+                            },
+                            "datasetSettings": {
+                              "annotations": [],
+                              "type": "Binary",
+                              "typeProperties": {
+                                "location": {
+                                  "type": "LakehouseLocation",
+                                  "folderPath": {
+                                    "value": "@concat('staging/', pipeline().RunId, '/', item().source_name)",
+                                    "type": "Expression"
+                                  }
+                                }
+                              },
+                              "linkedService": {
+                                "name": "lh_bronze",
+                                "properties": {
+                                  "annotations": [],
+                                  "type": "Lakehouse",
+                                  "typeProperties": {
+                                    "workspaceId": "{{WORKSPACE_ID}}",
+                                    "artifactId": "{{BRONZE_ID}}",
+                                    "rootFolder": "Files"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "enableStaging": false
+                        }
+                      },
+                      {
+                        "name": "Log failed files",
+                        "type": "Script",
+                        "dependsOn": [
+                          {
+                            "activity": "Copy files",
+                            "dependencyConditions": [
+                              "Failed"
+                            ]
+                          }
+                        ],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 2,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "linkedService": {
+                          "name": "wh_control",
+                          "properties": {
+                            "annotations": [],
+                            "type": "DataWarehouse",
+                            "typeProperties": {
+                              "endpoint": "{{SQL_ENDPOINT}}",
+                              "artifactId": "{{CONTROL_ID}}",
+                              "workspaceId": "{{WORKSPACE_ID}}"
+                            }
+                          }
+                        },
+                        "typeProperties": {
+                          "scripts": [
+                            {
+                              "type": "NonQuery",
+                              "text": {
+                                "value": "@concat('INSERT INTO ctl.run_log (run_id, source_name, step, status, logged_at, error) VALUES (''', pipeline().RunId, ''', ''', item().source_name, ''', ''copy'', ''Failed'', SYSUTCDATETIME(), ''', replace(substring(activity('Copy files').error.message, 0, min(length(activity('Copy files').error.message), 3000)), '''', ''''''), ''')')",
+                                "type": "Expression"
+                              }
+                            }
+                          ],
+                          "scriptBlockExecutionTimeout": "00:05:00"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "value": "http",
+                    "activities": [
+                      {
+                        "name": "Fetch document",
+                        "type": "TridentNotebook",
+                        "dependsOn": [],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 1,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "typeProperties": {
+                          "notebookId": "{{FETCH_ID}}",
+                          "workspaceId": "{{WORKSPACE_ID}}",
+                          "parameters": {
+                            "url": {
+                              "value": {
+                                "value": "@item().source_object",
+                                "type": "Expression"
+                              },
+                              "type": "string"
+                            },
+                            "source_name": {
+                              "value": {
+                                "value": "@item().source_name",
+                                "type": "Expression"
+                              },
+                              "type": "string"
+                            },
+                            "run_id": {
+                              "value": {
+                                "value": "@pipeline().RunId",
+                                "type": "Expression"
+                              },
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "name": "Log failed document",
+                        "type": "Script",
+                        "dependsOn": [
+                          {
+                            "activity": "Fetch document",
+                            "dependencyConditions": [
+                              "Failed"
+                            ]
+                          }
+                        ],
+                        "policy": {
+                          "timeout": "0.00:30:00",
+                          "retry": 2,
+                          "retryIntervalInSeconds": 30,
+                          "secureOutput": false,
+                          "secureInput": false
+                        },
+                        "linkedService": {
+                          "name": "wh_control",
+                          "properties": {
+                            "annotations": [],
+                            "type": "DataWarehouse",
+                            "typeProperties": {
+                              "endpoint": "{{SQL_ENDPOINT}}",
+                              "artifactId": "{{CONTROL_ID}}",
+                              "workspaceId": "{{WORKSPACE_ID}}"
+                            }
+                          }
+                        },
+                        "typeProperties": {
+                          "scripts": [
+                            {
+                              "type": "NonQuery",
+                              "text": {
+                                "value": "@concat('INSERT INTO ctl.run_log (run_id, source_name, step, status, logged_at, error) VALUES (''', pipeline().RunId, ''', ''', item().source_name, ''', ''copy'', ''Failed'', SYSUTCDATETIME(), ''', replace(substring(activity('Fetch document').error.message, 0, min(length(activity('Fetch document').error.message), 3000)), '''', ''''''), ''')')",
+                                "type": "Expression"
+                              }
+                            }
+                          ],
+                          "scriptBlockExecutionTimeout": "00:05:00"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "defaultActivities": [
+                  {
+                    "name": "Log unknown type",
+                    "type": "Script",
+                    "dependsOn": [],
+                    "policy": {
+                      "timeout": "0.00:30:00",
+                      "retry": 2,
+                      "retryIntervalInSeconds": 30,
+                      "secureOutput": false,
+                      "secureInput": false
+                    },
+                    "linkedService": {
+                      "name": "wh_control",
+                      "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                          "endpoint": "{{SQL_ENDPOINT}}",
+                          "artifactId": "{{CONTROL_ID}}",
+                          "workspaceId": "{{WORKSPACE_ID}}"
+                        }
+                      }
+                    },
+                    "typeProperties": {
+                      "scripts": [
+                        {
+                          "type": "NonQuery",
+                          "text": {
+                            "value": "@concat('INSERT INTO ctl.run_log (run_id, source_name, step, status, logged_at, error) VALUES (''', pipeline().RunId, ''', ''', item().source_name, ''', ''copy'', ''Failed'', SYSUTCDATETIME(), ''unknown source type'')')",
+                            "type": "Expression"
+                          }
+                        }
+                      ],
+                      "scriptBlockExecutionTimeout": "00:05:00"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Apply to bronze",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Copy each source",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "{{APPLY_ID}}",
+          "workspaceId": "{{WORKSPACE_ID}}",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "run_started": {
+              "value": {
+                "value": "@pipeline().TriggerTime",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "sources": {
+              "value": {
+                "value": "@string(activity('Get sources').output.value)",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Get failures",
+        "type": "Lookup",
+        "dependsOn": [
+          {
+            "activity": "Apply to bronze",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:30:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DataWarehouseSource",
+            "sqlReaderQuery": {
+              "value": "@concat('SELECT COUNT(*) AS failed, STRING_AGG(source_name, '', '') AS names FROM ctl.run_log WHERE status = ''Failed'' AND run_id = ''', pipeline().RunId, '''')",
+              "type": "Expression"
+            },
+            "queryTimeout": "00:05:00",
+            "partitionOption": "None"
+          },
+          "firstRowOnly": true,
+          "datasetSettings": {
+            "annotations": [],
+            "type": "DataWarehouseTable",
+            "schema": [],
+            "typeProperties": {},
+            "linkedService": {
+              "name": "wh_control",
+              "properties": {
+                "annotations": [],
+                "type": "DataWarehouse",
+                "typeProperties": {
+                  "endpoint": "{{SQL_ENDPOINT}}",
+                  "artifactId": "{{CONTROL_ID}}",
+                  "workspaceId": "{{WORKSPACE_ID}}"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Any source failed",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Get failures",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@greater(activity('Get failures').output.firstRow.failed, 0)",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Name the failed sources",
+              "type": "Fail",
+              "dependsOn": [],
+              "typeProperties": {
+                "message": {
+                  "value": "@concat(string(activity('Get failures').output.firstRow.failed), ' of ', string(length(activity('Get sources').output.value)), ' sources failed: ', activity('Get failures').output.firstRow.names)",
+                  "type": "Expression"
+                },
+                "errorCode": "SOURCE_FAILED"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

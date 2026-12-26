@@ -1,0 +1,5 @@
+pytest==8.3.4
+pyspark==4.0.1
+delta-spark==4.0.0
+ruff==0.8.4
+requests==2.32.3

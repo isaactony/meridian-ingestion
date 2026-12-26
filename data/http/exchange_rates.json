@@ -1,0 +1,668 @@
+[
+{
+"rate_date": "2025-12-01",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1684
+},
+{
+"rate_date": "2025-12-01",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2665
+},
+{
+"rate_date": "2025-12-01",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3161
+},
+{
+"rate_date": "2025-12-02",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1644
+},
+{
+"rate_date": "2025-12-02",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2669
+},
+{
+"rate_date": "2025-12-02",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3018
+},
+{
+"rate_date": "2025-12-03",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1603
+},
+{
+"rate_date": "2025-12-03",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.267
+},
+{
+"rate_date": "2025-12-03",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2526
+},
+{
+"rate_date": "2025-12-04",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1597
+},
+{
+"rate_date": "2025-12-04",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2626
+},
+{
+"rate_date": "2025-12-04",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2092
+},
+{
+"rate_date": "2025-12-05",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.159
+},
+{
+"rate_date": "2025-12-05",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2659
+},
+{
+"rate_date": "2025-12-05",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.1694
+},
+{
+"rate_date": "2025-12-06",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1564
+},
+{
+"rate_date": "2025-12-06",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2672
+},
+{
+"rate_date": "2025-12-06",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2166
+},
+{
+"rate_date": "2025-12-07",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1571
+},
+{
+"rate_date": "2025-12-07",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2662
+},
+{
+"rate_date": "2025-12-07",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.267
+},
+{
+"rate_date": "2025-12-08",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1529
+},
+{
+"rate_date": "2025-12-08",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2698
+},
+{
+"rate_date": "2025-12-08",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2447
+},
+{
+"rate_date": "2025-12-09",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1496
+},
+{
+"rate_date": "2025-12-09",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2659
+},
+{
+"rate_date": "2025-12-09",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2244
+},
+{
+"rate_date": "2025-12-10",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1525
+},
+{
+"rate_date": "2025-12-10",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2627
+},
+{
+"rate_date": "2025-12-10",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.233
+},
+{
+"rate_date": "2025-12-11",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1538
+},
+{
+"rate_date": "2025-12-11",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2614
+},
+{
+"rate_date": "2025-12-11",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2381
+},
+{
+"rate_date": "2025-12-12",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1498
+},
+{
+"rate_date": "2025-12-12",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.257
+},
+{
+"rate_date": "2025-12-12",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.207
+},
+{
+"rate_date": "2025-12-13",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1515
+},
+{
+"rate_date": "2025-12-13",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2563
+},
+{
+"rate_date": "2025-12-13",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.1874
+},
+{
+"rate_date": "2025-12-14",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1523
+},
+{
+"rate_date": "2025-12-14",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2558
+},
+{
+"rate_date": "2025-12-14",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.1663
+},
+{
+"rate_date": "2025-12-15",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.155
+},
+{
+"rate_date": "2025-12-15",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2578
+},
+{
+"rate_date": "2025-12-15",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.1393
+},
+{
+"rate_date": "2025-12-16",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1557
+},
+{
+"rate_date": "2025-12-16",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2581
+},
+{
+"rate_date": "2025-12-16",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.1787
+},
+{
+"rate_date": "2025-12-17",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1578
+},
+{
+"rate_date": "2025-12-17",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.256
+},
+{
+"rate_date": "2025-12-17",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2293
+},
+{
+"rate_date": "2025-12-18",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1543
+},
+{
+"rate_date": "2025-12-18",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2552
+},
+{
+"rate_date": "2025-12-18",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2565
+},
+{
+"rate_date": "2025-12-19",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1511
+},
+{
+"rate_date": "2025-12-19",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2551
+},
+{
+"rate_date": "2025-12-19",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2076
+},
+{
+"rate_date": "2025-12-20",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1526
+},
+{
+"rate_date": "2025-12-20",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2578
+},
+{
+"rate_date": "2025-12-20",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2153
+},
+{
+"rate_date": "2025-12-21",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1561
+},
+{
+"rate_date": "2025-12-21",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2559
+},
+{
+"rate_date": "2025-12-21",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2359
+},
+{
+"rate_date": "2025-12-22",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.157
+},
+{
+"rate_date": "2025-12-22",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2567
+},
+{
+"rate_date": "2025-12-22",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2313
+},
+{
+"rate_date": "2025-12-23",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1601
+},
+{
+"rate_date": "2025-12-23",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2612
+},
+{
+"rate_date": "2025-12-23",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2286
+},
+{
+"rate_date": "2025-12-24",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1616
+},
+{
+"rate_date": "2025-12-24",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2568
+},
+{
+"rate_date": "2025-12-24",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2499
+},
+{
+"rate_date": "2025-12-25",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.163
+},
+{
+"rate_date": "2025-12-25",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2618
+},
+{
+"rate_date": "2025-12-25",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.284
+},
+{
+"rate_date": "2025-12-26",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.161
+},
+{
+"rate_date": "2025-12-26",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2606
+},
+{
+"rate_date": "2025-12-26",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3019
+},
+{
+"rate_date": "2025-12-27",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1566
+},
+{
+"rate_date": "2025-12-27",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2602
+},
+{
+"rate_date": "2025-12-27",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2666
+},
+{
+"rate_date": "2025-12-28",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1531
+},
+{
+"rate_date": "2025-12-28",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2558
+},
+{
+"rate_date": "2025-12-28",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2951
+},
+{
+"rate_date": "2025-12-29",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1497
+},
+{
+"rate_date": "2025-12-29",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2533
+},
+{
+"rate_date": "2025-12-29",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2835
+},
+{
+"rate_date": "2025-12-30",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1531
+},
+{
+"rate_date": "2025-12-30",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2491
+},
+{
+"rate_date": "2025-12-30",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.2781
+},
+{
+"rate_date": "2025-12-31",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1536
+},
+{
+"rate_date": "2025-12-31",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2529
+},
+{
+"rate_date": "2025-12-31",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.312
+},
+{
+"rate_date": "2026-01-01",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.157
+},
+{
+"rate_date": "2026-01-01",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2507
+},
+{
+"rate_date": "2026-01-01",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.303
+},
+{
+"rate_date": "2026-01-02",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1557
+},
+{
+"rate_date": "2026-01-02",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2545
+},
+{
+"rate_date": "2026-01-02",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3517
+},
+{
+"rate_date": "2026-01-03",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1525
+},
+{
+"rate_date": "2026-01-03",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2513
+},
+{
+"rate_date": "2026-01-03",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3231
+},
+{
+"rate_date": "2026-01-04",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.15
+},
+{
+"rate_date": "2026-01-04",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2511
+},
+{
+"rate_date": "2026-01-04",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3326
+},
+{
+"rate_date": "2026-01-05",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1478
+},
+{
+"rate_date": "2026-01-05",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2461
+},
+{
+"rate_date": "2026-01-05",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.324
+},
+{
+"rate_date": "2026-01-06",
+"base": "GBP",
+"currency": "EUR",
+"rate": 1.1466
+},
+{
+"rate_date": "2026-01-06",
+"base": "GBP",
+"currency": "USD",
+"rate": 1.2468
+},
+{
+"rate_date": "2026-01-06",
+"base": "GBP",
+"currency": "SEK",
+"rate": 13.3723
+}
+]
